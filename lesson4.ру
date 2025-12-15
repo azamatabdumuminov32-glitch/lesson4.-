@@ -1,0 +1,80 @@
+import sys
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox, QPushButton, QMessageBox
+from PyQt6.QtCore import Qt
+
+class CurrencyConverter(QWidget):
+    def init(self):
+        super().init()
+
+        self.setWindowTitle("Конвертер валют")
+        self.setGeometry(100, 100, 400, 300)
+
+        self.rates = {
+            'USD': 1,
+            'EUR': 0.9,
+            'KGS': 100
+        }
+
+        self.initUI()
+
+    def initUI(self):
+        layout = QVBoxLayout()
+
+        self.amount_label = QLabel("Введите сумму:")
+        self.amount_input = QLineEdit(self)
+
+        self.from_currency_label = QLabel("Из валюты:")
+        self.from_currency = QComboBox(self)
+        self.from_currency.addItems(self.rates.keys())
+
+        self.to_currency_label = QLabel("В валюту:")
+        self.to_currency = QComboBox(self)
+        self.to_currency.addItems(self.rates.keys())
+
+        self.result_label = QLabel("Результат:")
+        self.result_output = QLabel("")
+
+        self.convert_button = QPushButton("Конвертировать", self)
+        self.clear_button = QPushButton("Очистить", self)
+
+        self.convert_button.clicked.connect(self.convertCurrency)
+        self.clear_button.clicked.connect(self.clearFields)
+
+        layout.addWidget(self.amount_label)
+        layout.addWidget(self.amount_input)
+        layout.addWidget(self.from_currency_label)
+        layout.addWidget(self.from_currency)
+        layout.addWidget(self.to_currency_label)
+        layout.addWidget(self.to_currency)
+        layout.addWidget(self.convert_button)
+        layout.addWidget(self.result_label)
+        layout.addWidget(self.result_output)
+        layout.addWidget(self.clear_button)
+
+        self.setLayout(layout)
+
+    def convertCurrency(self):
+        try:
+            amount = float(self.amount_input.text())
+            from_currency = self.from_currency.currentText()
+            to_currency = self.to_currency.currentText()
+
+            if from_currency == to_currency:
+                raise ValueError("Валюты не могут быть одинаковыми.")
+
+            result = amount * self.rates[to_currency] / self.rates[from_currency]
+            self.result_output.setText(f"{result:.2f} {to_currency}")
+
+        except ValueError as e:
+            QMessageBox.warning(self, "Ошибка", str(e))
+
+    def clearFields(self):
+        self.amount_input.clear()
+        self.result_output.clear()
+
+
+if name == 'main':
+    app = QApplication(sys.argv)
+    converter = CurrencyConverter()
+    converter.show()
+    sys.exit(app.exec()) 
